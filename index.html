@@ -1251,7 +1251,10 @@ const EDITS_KEY = "edits.v1";
 let EDITS = {names:{}, dates:{}};
 try {
   const saved = JSON.parse(localStorage.getItem(EDITS_KEY) || "null");
-  if (saved) EDITS = {names: saved.names || {}, dates: saved.dates || {}};
+  /* ⚠ Keep EVERY saved field. This line once rebuilt EDITS from names + dates
+     only, so tasks added on the page, custom work types and step % were thrown
+     away on load and the next save wiped them from storage too. */
+  if (saved && typeof saved === "object") EDITS = {...saved, names: saved.names || {}, dates: saved.dates || {}};
   else {                                     // carry over the first-cut rename store
     const old = JSON.parse(localStorage.getItem("renames.v1") || "null");
     if (old) EDITS.names = old;
@@ -1310,7 +1313,8 @@ function taskPct(t){
 }
 
 const editCount = () => Object.keys(EDITS.names).length + Object.keys(EDITS.dates).length +
-                        EDITS.added.length + Object.keys(EDITS.works).length;
+                        EDITS.added.length + Object.keys(EDITS.works).length +
+                        Object.keys(EDITS.steps).length;
 
 function setTitle(id, text){
   const orig = BY_ID[id]; if (!orig) return;
@@ -2161,7 +2165,8 @@ function stashBanner(){
   const nn = Object.keys(EDITS.names).length, nd = Object.keys(EDITS.dates).length,
         na = EDITS.added.length;
   const bits = [];
-  const nw = Object.keys(EDITS.works).length;
+  const nw = Object.keys(EDITS.works).length, ns = Object.keys(EDITS.steps).length;
+  if (ns) bits.push(ns + " task" + (ns>1?"s":"") + " with step %");
   if (nw) bits.push(nw + " work type" + (nw>1?"s":""));
   if (na) bits.push(na + " new task" + (na>1?"s":""));
   if (nn) bits.push(nn + " rename" + (nn>1?"s":""));
@@ -2230,6 +2235,8 @@ document.addEventListener("click", e => {
       rows.push("\n  /* and edits to existing entries: */");
     for (const [k,v] of Object.entries(EDITS.names)) rows.push("  " + k + "  t: " + JSON.stringify(v));
     for (const [k,v] of Object.entries(EDITS.dates)) rows.push("  " + k + "  d: " + JSON.stringify(v));
+    // step % per sub step, in order (100 = that sub step is done)
+    for (const [k,v] of Object.entries(EDITS.steps)) rows.push("  " + k + "  step %: " + JSON.stringify(v));
     const line = "/* apply these to the matching entries in TASKS */\n" + rows.join("\n");
     navigator.clipboard?.writeText(line);
     e.target.textContent = "Copied";
