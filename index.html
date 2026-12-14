@@ -966,7 +966,6 @@ const TASKS = [
   {id:"tpfetch", work:"legal", d:"2026-12-16", cat:"admin", pct:5, size:"moderate", t:"Tractorpool search app (native)",
    done:"A command from the PC wakes the phone, it fetches tractorpool listings, and they show on hub /machinery with links, with no permanent notification on the phone.",
    note:"Part of the grant machinery search: tractorpool is the one site the PC agents can't reach. Its bot blocker now refuses every plain web request (old app, PC, Android's own client); only a real browser engine gets in. First step is a test: does a browser view inside the app get past it? If not, stop and decide.",
-   needs:["grantbuy"],
    sub:[["Check what is hard to port (nothing is)",1],["Test whether the blocker lets the old way in (it doesn't, Chrome does)",1],["Browser-view test passes on the phone",0],["Hub command + push wake-up",0],["Listings on /machinery",0],["Look on the phone",0]],
    log:[["2026-12-14","Decided: rebuild as a native Android app woken by push, driven later by an agent on the PC or in the cloud. Terminal started on the browser-view test."]]},
   {id:"esosolar", work:"legal", d:"", cat:"admin", pct:0, size:"major", t:"ESO accounts and the solar farm",
